@@ -2,6 +2,7 @@ import { PRNG } from '../../../sim/prng';
 import { Pokemon } from '../../../sim/pokemon';
 import { Teams } from '../../../sim/teams';
 import { Dex } from '../../../sim/dex';
+import type { RandomRandomRouletteTeams } from '../../random-battles/randomroulette/teams';
 
 export const Scripts: ModdedBattleScriptsData = {
 	start() {
@@ -12,6 +13,7 @@ export const Scripts: ModdedBattleScriptsData = {
 		);
 		this.dex = Dex.forFormat(format);
 		this.ruleTable = this.dex.formats.getRuleTable(format);
+		const teamSeeds = (this.teamGenerator as RandomRandomRouletteTeams | null)?.teamSeeds;
 		this.teamGenerator = Teams.getGenerator(format);
 
 		this.actions.battle = this;
@@ -40,7 +42,7 @@ export const Scripts: ModdedBattleScriptsData = {
 
 		// Generate teams using the format
 		for (const side of this.sides) {
-			this.teamGenerator.setSeed(PRNG.generateSeed());
+			this.teamGenerator.setSeed(teamSeeds?.get(side.team) || PRNG.generateSeed());
 
 			const team = this.teamGenerator.getTeam();
 			side.team = team;
